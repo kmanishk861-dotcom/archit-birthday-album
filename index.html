@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Archit Birthday Album</title>
+
+  <style>
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+    }
+
+    body{
+      overflow:hidden;
+      background:#000;
+      font-family:Arial, sans-serif;
+    }
+
+    .slideshow{
+      position:relative;
+      width:100vw;
+      height:100vh;
+    }
+
+    .slide{
+      position:absolute;
+      width:100%;
+      height:100%;
+      opacity:0;
+      transition:opacity 1.5s ease-in-out;
+      background-size:contain;
+      background-repeat:no-repeat;
+      background-position:center;
+      background-color:#000;
+    }
+
+    .slide.active{
+      opacity:1;
+    }
+
+    .title{
+      position:absolute;
+      top:20px;
+      left:50%;
+      transform:translateX(-50%);
+      color:white;
+      font-size:32px;
+      z-index:10;
+      background:rgba(0,0,0,0.5);
+      padding:12px 24px;
+      border-radius:12px;
+      border:1px solid gold;
+    }
+
+    .music{
+      position:absolute;
+      bottom:20px;
+      right:20px;
+      color:white;
+      background:rgba(0,0,0,0.5);
+      padding:10px 15px;
+      border-radius:10px;
+      z-index:10;
+    }
+
+    @media(max-width:768px){
+      .title{
+        font-size:22px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="title">
+    🎉 Archit Birthday Album
+  </div>
+
+  <div class="slideshow" id="slideshow"></div>
+
+  <div class="music">
+    🎵 Royal Birthday Theme
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
+  <script>
+
+    const pdfUrl = "01.pdf";
+
+    const slideshow = document.getElementById("slideshow");
+
+    let currentSlide = 0;
+
+    pdfjsLib.getDocument(pdfUrl).promise.then(async function(pdf){
+
+      for(let pageNum = 1; pageNum <= pdf.numPages; pageNum++){
+
+        const page = await pdf.getPage(pageNum);
+
+        const viewport = page.getViewport({ scale: 2 });
+
+        const canvas = document.createElement("canvas");
+
+        const context = canvas.getContext("2d");
+
+        canvas.width = viewport.width;
+        canvas.height = viewport.height;
+
+        await page.render({
+          canvasContext: context,
+          viewport: viewport
+        }).promise;
+
+        const imageData = canvas.toDataURL();
+
+        const slide = document.createElement("div");
+
+        slide.classList.add("slide");
+
+        if(pageNum === 1){
+          slide.classList.add("active");
+        }
+
+        slide.style.backgroundImage = `url(${imageData})`;
+
+        slideshow.appendChild(slide);
+      }
+
+      const slides = document.querySelectorAll(".slide");
+
+      function nextSlide(){
+
+        slides[currentSlide].classList.remove("active");
+
+        currentSlide = (currentSlide + 1) % slides.length;
+
+        slides[currentSlide].classList.add("active");
+      }
+
+      setInterval(nextSlide, 4000);
+
+    });
+
+  </script>
+
+</body>
+</html>
